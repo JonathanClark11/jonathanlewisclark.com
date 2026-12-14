@@ -35,13 +35,13 @@ I looked at the options. Pay GitHub for more minutes and storage, which I did no
 
 I chose the mini. The runners live in their own repo, separate from the swarm and from the app, so nothing the agents do can change the machinery they run on. Each runner is a throwaway container that registers, takes one job, and disappears. There are four slots. They share the Docker socket, so a job can build images and start the Postgres container its tests need. The workflows pick their runner from one repository variable, so flipping that variable puts everything back on GitHub's hosted machines if I ever change my mind.
 
-It also forced me to give the Docker VM 8 CPUs instead of 4, because four parallel builds fighting for two cores made the queue back up and the swarm sit around waiting on checks.
+It also forced me to give the Docker VM 8 CPUs instead of 4, because parallel builds on 4 CPUs made the queue back up and the swarm sit around waiting on checks.
 
 One more GitHub wall: required status checks and branch protection are not available on a private repo on the free plan. The API returns a flat refusal. I amended the project's definition of done to say what is actually true: the swarm's merge queue is the gate, and it will not merge a pull request with red or running checks. I wrote that down instead of paying for the checkbox.
 
 ## The golden template
 
-All of this exists to make one repo trustworthy, so I wrote a definition of done for it: 38 criteria, enforced by a script that exits non-zero if any fail. It covers things you would expect (tests, security scans, signed-off images) and things I usually forget: a design system baked in, a runbook, a rollback that has actually been performed, and an environment badge in the navbar so nobody mistakes staging for prod.
+All of this exists to make one repo trustworthy, so I wrote a definition of done for it: 38 criteria, enforced by a script that exits non-zero if any fail. It covers things you would expect (tests, security scans, images scanned before they are pushed) and things I usually forget: a design system baked in, a runbook, a rollback that has actually been performed, and an environment badge in the navbar so nobody mistakes staging for prod.
 
 The swarm did most of the actual work. It wrote the criteria checks, the docs, the design tokens and most of the fixes. What it could not do was touch the cluster, so I did the cluster side with Bucky, my assistant, and filed the app changes as issues for the swarm. That split mattered more than I expected.
 
